@@ -1,167 +1,51 @@
-# Daily Mood Classification System
+# Daily Mood Classification
 
-## Overview
+Predicts a day's mood (Happy, Neutral, Sad) from sleep, morning routine, journal notes and weather. The main lesson of the project is data leakage: one column made the models look almost perfect, and removing it shows what they can really do.
 
-Daily Mood Classification System is a machine learning project that predicts daily mood into three classes: **Happy**, **Neutral**, and **Sad**. The project uses morning routine behavior, journaling notes, and weather-related features to build a practical end-to-end classification workflow.
-
-This repository is prepared as a portfolio project for Junior AI Engineer / ML Ops roles, with emphasis on clean data handling, leakage-aware modeling, model evaluation, and reproducible project structure.
-
-## Problem Statement
-
-Daily mood can be influenced by behavioral and environmental factors such as sleep duration, exercise, meditation, breakfast type, journaling habits, work start time, and weather conditions. The goal of this project is to train a supervised machine learning model that classifies daily mood while avoiding data leakage from target-related variables.
-
-## Dataset
-
-The project supports the following datasets:
-
-- `data/raw/Morning_Routine_Productivity_Dataset.csv`
-- `data/raw/Morning_Routine_Productivity_Dataset_Augmented.csv`
-- `data/processed/Morning_Routine_With_Weather.csv`
-
-Main feature groups:
-
-- Morning routine features: sleep duration, wake-up time, meditation, exercise, breakfast type, journaling, and work start time
-- Journaling notes: basic NLP-derived features from daily text notes
-- Weather features: temperature and precipitation signals
-- Target variable: `Mood` with three classes: `Happy`, `Neutral`, and `Sad`
-
-Note: `Productivity Score` is treated as a leakage-prone feature and is excluded from the final leakage-aware modeling experiment.
-
-If the augmented dataset is not available locally, the notebook falls back to the original raw dataset.
-
-## Key Features
-
-- Data preprocessing and cleaning
-- Data leakage detection and feature removal
-- Feature engineering from morning routine behavior
-- Basic NLP feature extraction from journaling notes
-- Weather data integration
-- Training and comparison of multiple ML models
-- Cross-validation and hyperparameter tuning
-- Evaluation using accuracy, macro F1-score, and confusion matrix
-- Saving the best model with Joblib
-
-## Methodology
-
-1. Load and inspect the morning routine dataset.
-2. Check data quality, missing values, feature types, and class distribution.
-3. Detect leakage-prone variables, especially `Productivity Score`.
-4. Engineer additional features from routine behavior and journaling notes.
-5. Integrate weather data into the processed dataset.
-6. Train multiple classification models.
-7. Tune hyperparameters and compare models using validation metrics.
-8. Evaluate the final model using test accuracy, macro F1-score, and confusion matrix.
-9. Save the best model artifact for reuse.
-
-## Model Training
-
-Models explored in this project include:
-
-- Logistic Regression
-- Decision Tree
-- Random Forest
-
-The workflow also uses Scikit-learn pipelines to combine preprocessing, feature transformation, and model training in a reproducible way.
-
-## Evaluation Metrics
-
-The project focuses on metrics suitable for multi-class classification:
-
-- Accuracy
-- Macro F1-score
-- Classification report
-- Confusion matrix
-
-Macro F1-score is especially important because it evaluates performance across all mood classes without being dominated by the majority class.
+![Accuracy with and without the leaking column](reports/figures/leakage_comparison.png)
 
 ## Results
 
-Best reported leakage-aware performance:
+Accuracy from 5-fold cross-validation repeated 3 times on 900 days:
 
-- Accuracy: **78.3%**
-- Macro F1-score: **78.1%**
+| Model | With `Productivity Score` | Without it |
+| --- | ---: | ---: |
+| Majority class (baseline) | 35.0% | 35.0% |
+| Logistic Regression | 92.1% | **75.3% ± 2.1** |
+| Decision Tree | 99.9% | 72.5% |
+| Random Forest | 99.4% | 74.9% |
 
-These results reflect a more realistic evaluation after identifying and removing leakage-prone features.
+`Productivity Score` almost determines `Mood` in this dataset (correlation about 0.88) and would not be known before the day ends, so it is excluded. The saved model is the Logistic Regression without it: macro F1 74.4%.
 
-## Tech Stack
+A single 80/20 split in the notebook gives 78.3% accuracy and 78.1% macro F1. The cross-validated figure above is the more reliable one.
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Joblib
-- Matplotlib
-- Seaborn
-- Jupyter Notebook
+Most errors involve Neutral; Happy and Sad are rarely confused with each other ([confusion matrix](reports/figures/confusion_matrix.png)). All numbers are in [reports/metrics.json](reports/metrics.json).
 
-## Project Structure
+## Run
 
-```text
-daily-mood-classification/
-  README.md
-  requirements.txt
-  .gitignore
-  notebooks/
-    daily_mood_classification.ipynb
-  data/
-    raw/
-      Morning_Routine_Productivity_Dataset.csv
-      Morning_Routine_Productivity_Dataset_Augmented.csv  # optional, add if available
-    processed/
-      Morning_Routine_With_Weather.csv
-  models/
-    best_mood_classifier.pkl
-  reports/
-    figures/
-```
-
-## How to Run
-
-Clone the repository:
+Python 3.12.
 
 ```bash
-git clone https://github.com/Wake0801/daily-mood-classification.git
+git clone https://github.com/vpm1nthuc/daily-mood-classification.git
 cd daily-mood-classification
-```
-
-Create and activate a virtual environment:
-
-```bash
 python -m venv .venv
-```
-
-Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
+.venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+python train.py               # rebuilds the metrics, figures and model
+python -m pytest
 ```
 
-Run the notebook:
+## Files
 
-```bash
-jupyter notebook notebooks/daily_mood_classification.ipynb
-```
+| Path | Content |
+| --- | --- |
+| `train.py` | Features, models, evaluation and figures |
+| `notebooks/daily_mood_classification.ipynb` | Exploration: data checks, weather lookup, feature ideas, tuning |
+| `data/raw/`, `data/processed/` | Original data, and the same data with note and weather features |
+| `models/best_mood_classifier.pkl` | Trained pipeline, needs the scikit-learn version in `requirements.txt` |
 
-The trained model is saved to:
+## Limits
 
-```text
-models/best_mood_classifier.pkl
-```
-
-## Author
-
-**Wake0801**
-
-GitHub: https://github.com/Wake0801/daily-mood-classification
+- The notes read like randomly generated words, so the text features carry little meaning and the dataset is probably synthetic. The scores say nothing certain about real people.
+- Weather is for Ho Chi Minh City, which is an assumption; the dataset does not say where it was recorded.
+- This is a learning project, not a tool for assessing mental health.

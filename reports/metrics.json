@@ -1,0 +1,88 @@
+{
+  "rows": 900,
+  "with_leak": {
+    "Majority class": {
+      "accuracy": {
+        "mean": 0.35,
+        "std": 0.0
+      },
+      "f1_macro": {
+        "mean": 0.1728,
+        "std": 0.0
+      }
+    },
+    "Logistic Regression": {
+      "accuracy": {
+        "mean": 0.9211,
+        "std": 0.0171
+      },
+      "f1_macro": {
+        "mean": 0.9187,
+        "std": 0.0176
+      }
+    },
+    "Decision Tree": {
+      "accuracy": {
+        "mean": 0.9989,
+        "std": 0.0022
+      },
+      "f1_macro": {
+        "mean": 0.9989,
+        "std": 0.0023
+      }
+    },
+    "Random Forest": {
+      "accuracy": {
+        "mean": 0.9937,
+        "std": 0.007
+      },
+      "f1_macro": {
+        "mean": 0.9935,
+        "std": 0.0072
+      }
+    }
+  },
+  "without_leak": {
+    "Majority class": {
+      "accuracy": {
+        "mean": 0.35,
+        "std": 0.0
+      },
+      "f1_macro": {
+        "mean": 0.1728,
+        "std": 0.0
+      }
+    },
+    "Logistic Regression": {
+      "accuracy": {
+        "mean": 0.7533,
+        "std": 0.0211
+      },
+      "f1_macro": {
+        "mean": 0.7436,
+        "std": 0.022
+      }
+    },
+    "Decision Tree": {
+      "accuracy": {
+        "mean": 0.7248,
+        "std": 0.0202
+      },
+      "f1_macro": {
+        "mean": 0.7155,
+        "std": 0.0205
+      }
+    },
+    "Random Forest": {
+      "accuracy": {
+        "mean": 0.7493,
+        "std": 0.029
+      },
+      "f1_macro": {
+        "mean": 0.7356,
+        "std": 0.0291
+      }
+    }
+  },
+  "saved_model": "Logistic Regression"
+}
