@@ -37,12 +37,6 @@ build/
 dist/
 *.egg-info/
 
-# Optional generated artifacts
-reports/figures/*.png
-reports/figures/*.jpg
-reports/figures/*.jpeg
-reports/figures/*.svg
-
 # Keep the selected portfolio model tracked, ignore extra model dumps by default.
 models/*
 !models/best_mood_classifier.pkl
